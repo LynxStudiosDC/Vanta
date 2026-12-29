@@ -1,0 +1,14 @@
+{
+  "name": "vanta-clone",
+  "version": "1.8.2",
+  "private": true,
+  "description": "Vanta: accounts, lobby and offline solo play.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
