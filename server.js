@@ -146,6 +146,40 @@ function saveDb() {
 if (!fs.existsSync(DB_FILE)) saveDb();
 
 /* ------------------------------------------------------------------ */
+/* Admin account: VantaAdmin starts with every item and many V-Bucks. */
+/* ------------------------------------------------------------------ */
+
+const ADMIN_NAME = 'VantaAdmin';
+const ADMIN_PASSWORD_HASH = '958688a4144718a11d0afb1d51d75704:b2faf092c5d2dff7c99e3414b4c562db09996eef9949481408edcb5f7b51654c1f7b7d22038ef32a542fd90a413adb13d8162ee7259799525dd191763fa102be';
+const ADMIN_VBUCKS = 100000;
+const ADMIN_ITEMS = ["BoltonPickaxe", "CID_001_Athena_Commando_F_Default", "CID_002_Athena_Commando_F_Default", "CID_003_Athena_Commando_F_Default", "CID_004_Athena_Commando_F_Default", "CID_005_Athena_Commando_M_Default", "CID_006_Athena_Commando_M_Default", "CID_007_Athena_Commando_M_Default", "CID_008_Athena_Commando_M_Default", "CID_009_Athena_Commando_M", "CID_010_Athena_Commando_M", "CID_011_Athena_Commando_M", "CID_012_Athena_Commando_M", "CID_013_Athena_Commando_F", "CID_014_Athena_Commando_F", "CID_015_Athena_Commando_F", "CID_016_Athena_Commando_F", "CID_017_Athena_Commando_M", "CID_018_Athena_Commando_M", "CID_019_Athena_Commando_M", "CID_020_Athena_Commando_M", "CID_021_Athena_Commando_F", "CID_022_Athena_Commando_F", "CID_023_Athena_Commando_F", "CID_024_Athena_Commando_F", "CID_025_Athena_Commando_M", "CID_026_Athena_Commando_M", "CID_027_Athena_Commando_F", "CID_028_Athena_Commando_F", "CID_029_Athena_Commando_F_Halloween", "CID_030_Athena_Commando_M_Halloween", "CID_031_Athena_Commando_Frisk", "CID_032_Athena_Commando_Chara", "DefaultGlider", "DefaultPickaxe", "Duo_Umbrella", "EID_DanceMoves", "EID_GunShow", "EID_RideThePony", "FounderGlider", "FounderUmbrella", "Glider_Bold", "Glider_Flames", "Glider_FlowerPOwer", "Glider_ID_001", "Glider_MiG", "Glider_Military", "Glider_Prismatic", "Glider_RoadTrip", "Glider_Stealth", "Glider_Venom", "Glider_Voyager", "Glider_Warthog", "HalloweenScythe", "HappyPickaxe", "Pickaxe_Deathvalley", "Pickaxe_Flamingo", "Pickaxe_Lockjaw", "PreSeasonGlider", "PreSeasonGlider_Elite", "SickleBatPickaxe", "SkiIcePickaxe", "Solo_Umbrella", "SpikyPickaxe", "Squad_Umbrella", "Umbrella_Bronze", "Umbrella_Gold", "Umbrella_Platinum", "Umbrella_Silver"];
+
+function ensureAdminAccount() {
+  const key = ADMIN_NAME.toLowerCase();
+  const now = new Date().toISOString();
+  const old = db.accounts[key];
+  const base = old && typeof old === 'object' ? old : {};
+  const merged = {
+    ...base,
+    name: ADMIN_NAME,
+    guest: false,
+    admin: true,
+    password: typeof base.password === 'string' && base.password.includes(':') ? base.password : ADMIN_PASSWORD_HASH,
+    vbucks: Math.max(Number(base.vbucks) || 0, ADMIN_VBUCKS),
+    items: ADMIN_ITEMS.slice(),
+    rest: base.rest && typeof base.rest === 'object' ? base.rest : {},
+    createdAt: base.createdAt || now,
+    lastSeen: base.lastSeen || now
+  };
+  if (JSON.stringify(old) !== JSON.stringify(merged)) {
+    db.accounts[key] = merged;
+    saveDb();
+  }
+}
+
+ensureAdminAccount();
+
+/* ------------------------------------------------------------------ */
 /* Helpers                                                             */
 /* ------------------------------------------------------------------ */
 
